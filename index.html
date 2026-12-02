@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تطبيقي - My Inquiries</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      background-color: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      padding-bottom: 95px;
+    }
+
+    /* شاشة الترحيب Hello */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0284c7, #1d4ed8, #0f172a);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+      cursor: pointer;
+    }
+    #splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .hello-text {
+      font-size: 56px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #ffffff;
+      text-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+      animation: popIn 0.8s ease;
+    }
+    .splash-sub {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #e0f2fe;
+      opacity: 0.85;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    /* رأس الصفحة */
+    header {
+      background-color: #1e293b;
+      padding: 16px 20px;
+      border-bottom: 1px solid #334155;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      color: #38bdf8;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: auto;
+      padding: 18px;
+    }
+
+    .section { display: none; animation: fadeIn 0.25s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+    input[type="text"], textarea, input[type="file"] {
+      width: 100%;
+      padding: 11px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background-color: #0f172a;
+      color: #ffffff;
+      font-size: 14px;
+    }
+
+    .btn {
+      background-color: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-danger {
+      background-color: #dc2626;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    .btn-view {
+      background-color: #059669;
+      padding: 6px 12px;
+      font-size: 12px;
+      text-decoration: none;
+      color: #fff;
+      border-radius: 8px;
+      display: inline-block;
+    }
+
+    .item-card {
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge-type {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #334155;
+      color: #7dd3fc;
+    }
+    .article-body {
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.7;
+      margin-top: 8px;
+      white-space: pre-line;
+    }
+
+    /* الخانة السفلية بالوسط */
+    .bottom-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      z-index: 200;
+      pointer-events: none;
+    }
+    .center-tab {
+      pointer-events: auto;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      border: 2px solid #7dd3fc;
+      padding: 13px 28px;
+      border-radius: 30px;
+      font-size: 15px;
+      font-weight: bold;
+      box-shadow: 0 8px 24px rgba(2, 132, 199, 0.45);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .center-tab:active { transform: scale(0.96); }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة البداية Hello -->
+  <div id="splash-screen" onclick="hideSplash()">
+    <div class="hello-text">Hello</div>
+    <div class="splash-sub">جاري تحميل التطبيق...</div>
+  </div>
+
+  <!-- الشريط العلوي -->
+  <header>
+    <h1 id="page-title">الصفحة الرئيسية</h1>
+  </header>
+
+  <div class="container">
+
+    <!-- الصفحة الرئيسية -->
+    <div id="home-section" class="section active">
+      <div class="card">
+        <h2 style="margin-top:0; color:#38bdf8;">أهلاً بيك في تطبيقك</h2>
+        <p style="color:#cbd5e1; line-height:1.7;">
+          اضغط على خانة <strong>My inquiries</strong> الموجودة بالأسفل في الوسط حتى تضيف مقالاتك أو ملفات PDF وتستعرضها بأي وقت.
+        </p>
+      </div>
+    </div>
+
+    <!-- قسم My inquiries -->
+    <div id="inquiries-section" class="section">
+
+      <!-- إضافة مقالة -->
+      <div class="card">
+        <h3 style="margin-top:0; color:#38bdf8;">✍️ إضافة مقالة جديدة</h3>
+        <label>عنوان المقالة:</label>
+        <input type="text" id="article-title" placeholder="اكتب عنوان المقالة...">
+        <label>محتوى المقالة:</label>
+        <textarea id="article-content" rows="4" placeholder="اكتب تفاصيل المقالة هنا..."></textarea>
+        <button class="btn" onclick="addArticle()">حفظ المقالة</button>
+      </div>
+
+      <!-- إضافة ملف PDF -->
+      <div class="card">
+        <h3 style="margin-top:0; color:#38bdf8;">📄 إرفاق ملف PDF</h3>
+        <label>اختر ملف PDF من جهازك:</label>
+        <input type="file" id="pdf-input" accept="application/pdf,.pdf">
+        <button class="btn" onclick="addPDF()">إضافة الملف</button>
+      </div>
+
+      <!-- قائمة العناصر المضافة -->
+      <div class="card">
+        <h3 style="margin-top:0; color:#38bdf8;">📚 العناصر المحفوظة</h3>
+        <div id="items-list">لا توجد مقالات أو ملفات مضافة حالياً.</div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- الخانة السفلية في الوسط -->
+  <div class="bottom-dock">
+    <button class="center-tab" onclick="toggleInquiries()">
+      📌 <span id="center-btn-text">My inquiries</span>
+    </button>
+  </div>
+
+  <script>
+    let items = JSON.parse(localStorage.getItem("my_inquiries_data") || "[]");
+    let inInquiriesView = false;
+
+    // إخفاء شاشة Hello بعد ثانيتين ونصف
+    function hideSplash() {
+      const splash = document.getElementById("splash-screen");
+      splash.classList.add("hide");
+    }
+    setTimeout(hideSplash, 2500);
+
+    // التنقل بين الرئيسية و My inquiries من الخانة الوسطية
+    function toggleInquiries() {
+      inInquiriesView = !inInquiriesView;
+      const homeSec = document.getElementById("home-section");
+      const inqSec = document.getElementById("inquiries-section");
+      const titleEl = document.getElementById("page-title");
+      const btnText = document.getElementById("center-btn-text");
+
+      if (inInquiriesView) {
+        homeSec.classList.remove("active");
+        inqSec.classList.add("active");
+        titleEl.innerText = "My inquiries";
+        btnText.innerText = "الرئيسية";
+        renderItems();
+      } else {
+        inqSec.classList.remove("active");
+        homeSec.classList.add("active");
+        titleEl.innerText = "الصفحة الرئيسية";
+        btnText.innerText = "My inquiries";
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function saveData() {
+      localStorage.setItem("my_inquiries_data", JSON.stringify(items));
+    }
+
+    // إضافة مقالة
+    function addArticle() {
+      const title = document.getElementById("article-title").value.trim();
+      const content = document.getElementById("article-content").value.trim();
+
+      if (!title || !content) {
+        alert("يرجى كتابة عنوان المقالة ومحتواها.");
+        return;
+      }
+
+      items.unshift({
+        id: Date.now(),
+        type: "article",
+        title,
+        content
+      });
+
+      saveData();
+      document.getElementById("article-title").value = "";
+      document.getElementById("article-content").value = "";
+      renderItems();
+      alert("تمت إضافة المقالة بنجاح!");
+    }
+
+    // إضافة ملف PDF
+    function addPDF() {
+      const fileInput = document.getElementById("pdf-input");
+      const file = fileInput.files[0];
+
+      if (!file) {
+        alert("يرجى اختيار ملف PDF أولاً.");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        items.unshift({
+          id: Date.now(),
+          type: "pdf",
+          title: file.name,
+          fileData: e.target.result
+        });
+        saveData();
+        fileInput.value = "";
+        renderItems();
+        alert("تم إرفاق ملف PDF بنجاح!");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // عرض المقالات والملفات
+    function renderItems() {
+      const container = document.getElementById("items-list");
+      if (items.length === 0) {
+        container.innerHTML = "<p style='color:#94a3b8;'>لا توجد مقالات أو ملفات مضافة حالياً.</p>";
+        return;
+      }
+
+      container.innerHTML = items.map(item => {
+        if (item.type === "article") {
+          return `
+            <div class="item-card">
+              <div class="item-header">
+                <div>
+                  <span class="badge-type">مقالة</span>
+                  <strong style="margin-right:6px;">${escapeHtml(item.title)}</strong>
+                </div>
+                <button class="btn btn-danger" onclick="deleteItem(${item.id})">حذف</button>
+              </div>
+              <div class="article-body">${escapeHtml(item.content)}</div>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="item-card">
+              <div class="item-header">
+                <div>
+                  <span class="badge-type">PDF</span>
+                  <strong style="margin-right:6px;">${escapeHtml(item.title)}</strong>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <a class="btn-view" href="${item.fileData}" download="${escapeHtml(item.title)}" target="_blank">فتح / تحميل</a>
+                  <button class="btn btn-danger" onclick="deleteItem(${item.id})">حذف</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }).join("");
+    }
+
+    function deleteItem(id) {
+      items = items.filter(i => i.id !== id);
+      saveData();
+      renderItems();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.innerText = text;
+      return div.innerHTML;
+    }
+  </script>
+
+</body>
+</html>
+
